@@ -479,8 +479,8 @@
   <div class="ambient-bg" aria-hidden="true"></div>
   <div class="orbit-ring" aria-hidden="true"></div>
 
-  <audio id="bg-music" loop preload="auto" playsinline style="display:none;">
-    <source src="./adi-anant-shiva.mp3" type="audio/mpeg" />
+  <audio id="bg-music" autoplay loop preload="auto" playsinline style="display:none;">
+    <source src="./Aadi%20Anant%20Shiv.mp3" type="audio/mpeg" />
   </audio>
 
   <div class="nav-wrap">
@@ -654,11 +654,9 @@
       }
     }
 
-    // Try immediately on load
     window.addEventListener("DOMContentLoaded", playBackgroundMusic);
     window.addEventListener("load", playBackgroundMusic);
 
-    // Start on first user touch/click/key anywhere on the page
     function handleFirstInteraction() {
       playBackgroundMusic();
       if (hasStarted) {
@@ -674,7 +672,6 @@
     window.addEventListener("click", handleFirstInteraction, { passive: true });
     window.addEventListener("keydown", handleFirstInteraction, { passive: true });
 
-    // Resume automatically if paused while active
     if (bgMusic) {
       bgMusic.addEventListener("pause", () => {
         if (hasStarted) {
