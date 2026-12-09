@@ -397,12 +397,6 @@
       font-size: 0.92rem;
     }
 
-    .bg-status {
-      margin-top: 0.65rem;
-      font-size: 0.84rem;
-      color: #c7d2fe;
-    }
-
     .card-link {
       color: #67e8f9;
       text-decoration: none;
@@ -485,7 +479,7 @@
   <div class="ambient-bg" aria-hidden="true"></div>
   <div class="orbit-ring" aria-hidden="true"></div>
 
-  <audio id="bg-music" loop preload="auto" playsinline aria-hidden="true">
+  <audio id="bg-music" autoplay loop preload="auto" playsinline aria-hidden="true">
     <source src="./आदि अनंत शिव (1).mp3" type="audio/mpeg" />
   </audio>
 
@@ -551,8 +545,7 @@
           <div>
             <span class="pill">Background Soundscape</span>
             <h3>आदि अनंत शिव - Om Namah Shivaya</h3>
-            <p>Devotional rock and meditation bhajan by Rishi Shrivastav designed to play continuously in the background while browsing this page.</p>
-            <p id="bg-music-status" class="bg-status">Tap anywhere on the page to start background sound.</p>
+            <p>Devotional rock and meditation bhajan by Rishi Shrivastav playing in the background of this page.</p>
           </div>
           <a class="card-link" href="http://www.youtube.com/watch?v=zN8ukOEDh9c" target="_blank" rel="noopener noreferrer">
             Watch on YouTube &rarr;
@@ -647,52 +640,44 @@
     document.getElementById("year").textContent = new Date().getFullYear();
 
     const bgMusic = document.getElementById("bg-music");
-    const statusEl = document.getElementById("bg-music-status");
     let unlocked = false;
 
-    async function ensurePlaying() {
+    async function startMusic() {
       if (!bgMusic) return;
       try {
         bgMusic.muted = false;
-        if (bgMusic.paused) {
-          await bgMusic.play();
-        }
+        bgMusic.volume = 1;
+        await bgMusic.play();
         unlocked = true;
-        if (statusEl) {
-          statusEl.textContent = "Background soundscape is playing.";
-        }
-      } catch (err) {
-        if (!unlocked && statusEl) {
-          statusEl.textContent = "Tap anywhere on the page to start background sound.";
-        }
+      } catch (e) {
+        // Browser may block unmuted autoplay until user interacts with the page
       }
     }
 
-    // Attempt autoplay on load (works only when browser policy permits)
-    window.addEventListener("DOMContentLoaded", () => {
-      ensurePlaying();
-    });
+    window.addEventListener("load", startMusic);
+    window.addEventListener("DOMContentLoaded", startMusic);
 
-    // Start on first user tap, click, or key press anywhere on the page
-    ["pointerdown", "click", "keydown"].forEach((eventName) => {
-      window.addEventListener(eventName, () => {
-        ensurePlaying();
+    ["pointerdown", "touchstart", "click", "scroll", "keydown"].forEach((ev) => {
+      window.addEventListener(ev, () => {
+        if (bgMusic && bgMusic.paused) {
+          startMusic();
+        }
       }, { passive: true });
     });
 
-    // Immediately resume if paused on the page
-    bgMusic.addEventListener("pause", () => {
-      if (unlocked) {
-        setTimeout(() => {
-          ensurePlaying();
-        }, 60);
-      }
-    });
+    if (bgMusic) {
+      bgMusic.addEventListener("pause", () => {
+        if (unlocked) {
+          setTimeout(() => {
+            bgMusic.play().catch(() => {});
+          }, 50);
+        }
+      });
+    }
 
-    // Resume when returning to the tab
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && unlocked) {
-        ensurePlaying();
+      if (!document.hidden && bgMusic && bgMusic.paused) {
+        startMusic();
       }
     });
   </script>
