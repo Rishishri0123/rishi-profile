@@ -397,6 +397,12 @@
       font-size: 0.92rem;
     }
 
+    .audio-player {
+      width: 100%;
+      margin-top: 0.6rem;
+      accent-color: var(--secondary);
+    }
+
     .card-link {
       color: #67e8f9;
       text-decoration: none;
@@ -534,14 +540,18 @@
     <section id="music">
       <div class="section-header">
         <h2>AI Music &amp; Releases</h2>
-        <span class="section-sub">YouTube uploads &amp; FreshTunes review</span>
+        <span class="section-sub">Audio player, YouTube uploads &amp; FreshTunes review</span>
       </div>
       <div class="grid">
         <article class="card">
           <div>
-            <span class="pill">YouTube Release</span>
+            <span class="pill">Audio Track</span>
             <h3>आदि अनंत शिव - Om Namah Shivaya</h3>
-            <p>Devotional rock and meditation bhajan by Rishi Shrivastav, moving from calm stillness to Rudra/Tandav energy and peaceful surrender.</p>
+            <p>Play the devotional rock and meditation bhajan directly on this page or open the full video on YouTube.</p>
+            <audio class="audio-player" controls preload="metadata">
+              <source src="./adi-anant-shiva.mp3" type="audio/mpeg" />
+              Your browser does not support the audio element.
+            </audio>
           </div>
           <a class="card-link" href="http://www.youtube.com/watch?v=zN8ukOEDh9c" target="_blank" rel="noopener noreferrer">
             Watch on YouTube &rarr;
