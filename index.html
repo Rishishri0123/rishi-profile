@@ -479,8 +479,8 @@
   <div class="ambient-bg" aria-hidden="true"></div>
   <div class="orbit-ring" aria-hidden="true"></div>
 
-  <audio id="bg-music" autoplay loop preload="auto" playsinline aria-hidden="true">
-    <source src="./आदि अनंत शिव (1).mp3" type="audio/mpeg" />
+  <audio id="bg-music" loop preload="auto" playsinline style="display:none;">
+    <source src="./adi-anant-shiva.mp3" type="audio/mpeg" />
   </audio>
 
   <div class="nav-wrap">
@@ -640,46 +640,50 @@
     document.getElementById("year").textContent = new Date().getFullYear();
 
     const bgMusic = document.getElementById("bg-music");
-    let unlocked = false;
+    let hasStarted = false;
 
-    async function startMusic() {
+    async function playBackgroundMusic() {
       if (!bgMusic) return;
       try {
         bgMusic.muted = false;
         bgMusic.volume = 1;
         await bgMusic.play();
-        unlocked = true;
-      } catch (e) {
-        // Browser may block unmuted autoplay until user interacts with the page
+        hasStarted = true;
+      } catch (err) {
+        // Blocked until user interacts with the page on mobile/desktop browsers
       }
     }
 
-    window.addEventListener("load", startMusic);
-    window.addEventListener("DOMContentLoaded", startMusic);
+    // Try immediately on load
+    window.addEventListener("DOMContentLoaded", playBackgroundMusic);
+    window.addEventListener("load", playBackgroundMusic);
 
-    ["pointerdown", "touchstart", "click", "scroll", "keydown"].forEach((ev) => {
-      window.addEventListener(ev, () => {
-        if (bgMusic && bgMusic.paused) {
-          startMusic();
-        }
-      }, { passive: true });
-    });
+    // Start on first user touch/click/key anywhere on the page
+    function handleFirstInteraction() {
+      playBackgroundMusic();
+      if (hasStarted) {
+        window.removeEventListener("pointerdown", handleFirstInteraction);
+        window.removeEventListener("touchstart", handleFirstInteraction);
+        window.removeEventListener("click", handleFirstInteraction);
+        window.removeEventListener("keydown", handleFirstInteraction);
+      }
+    }
 
+    window.addEventListener("pointerdown", handleFirstInteraction, { passive: true });
+    window.addEventListener("touchstart", handleFirstInteraction, { passive: true });
+    window.addEventListener("click", handleFirstInteraction, { passive: true });
+    window.addEventListener("keydown", handleFirstInteraction, { passive: true });
+
+    // Resume automatically if paused while active
     if (bgMusic) {
       bgMusic.addEventListener("pause", () => {
-        if (unlocked) {
+        if (hasStarted) {
           setTimeout(() => {
             bgMusic.play().catch(() => {});
-          }, 50);
+          }, 80);
         }
       });
     }
-
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && bgMusic && bgMusic.paused) {
-        startMusic();
-      }
-    });
   </script>
 </body>
 </html>
